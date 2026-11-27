@@ -406,8 +406,17 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 {
 	LTDC_TypeDef *ltdc = LTDC;
 	//1. configure the pixel format of the layer's framebuffer
+	REG_SET_VAL(pLayer->PFCR, BSP_LCD_PIXEL_FMT, 0x07, LTDC_LxPFCR_PF_Pos);
 
 	//2. configure the constant alpha and blending factors
+	REG_SET_VAL(pLayer->CACR, 0xFFU, 0xFFU, LTDC_LxCACR_CONSTA_Pos);
+
+	uint32_t temp = 0;
+	const uint32_t bf1 = 0x04;
+	const uint32_t bf2 = 0x05;
+	REG_SET_VAL(temp, bf1, 0x07, LTDC_LxBFCR_BF1_Pos);
+	REG_SET_VAL(temp, bf2, 0x07, LTDC_LxBFCR_BF2_Pos);
+	pLayer->BFCR = temp;
 
 	//3. Configure layer position (Windowing)
 	uint32_t tmp = 0U;
@@ -424,7 +433,7 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 	REG_SET_VAL(tmp, wvstop, 0x7FFU, LTDC_LxWVPCR_WVSPPOS_Pos);
 	pLayer->WVPCR = tmp;
 	//4. Configure Frame buffer address
-
+	//bsp_lcd_get_fb_address();
 	//5. Configure the default color of the layer (optional)
 
 	//6 . Configure pitch, line length and line numbers of the frame buffer
