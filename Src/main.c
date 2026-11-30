@@ -433,12 +433,15 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 	REG_SET_VAL(tmp, wvstop, 0x7FFU, LTDC_LxWVPCR_WVSPPOS_Pos);
 	pLayer->WVPCR = tmp;
 	//4. Configure Frame buffer address
-	//bsp_lcd_get_fb_address();
+	//pLayer->CFBAR = bsp_lcd_get_fb_address();
+
 	//5. Configure the default color of the layer (optional)
 
 	//6 . Configure pitch, line length and line numbers of the frame buffer
 
-	//7. Activate immediate reload
+	//7. Enable the layer
+	REG_SET_BIT(pLayer->CR, LTDC_LxCR_LEN_Pos);
 
-	//8. Enable the layer
+	//8. Activate immediate reload
+	REG_SET_BIT(ltdc->SRCR, LTDC_SRCR_IMR_Pos);
 }
