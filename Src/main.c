@@ -311,12 +311,13 @@ static void ltdcPinInit(void)
     	    pos = pin * 2U;
 
     	    uint32_t afrPos = (pin % 8U) * 4U;
+    	    uint32_t af = ((port == GPIOG) && (pin == 12U)) ? 9U : 14U;
 
     	    /* Select AF14 */
     	    if (pin < 8U) {
-    	        REG_SET_VAL(port->AFR[0], 0x0EU, 0x0FU, afrPos);
+    	        REG_SET_VAL(port->AFR[0], af, 0x0FU, afrPos);
     	    } else {
-    	        REG_SET_VAL(port->AFR[1], 0x0EU, 0x0FU, afrPos);
+    	        REG_SET_VAL(port->AFR[1], af, 0x0FU, afrPos);
     	    }
 
     	    /* Push-pull */
@@ -432,13 +433,16 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 	REG_SET_VAL(tmp, wvstart, 0x7FFU, LTDC_LxWVPCR_WVSTPOS_Pos);
 	REG_SET_VAL(tmp, wvstop, 0x7FFU, LTDC_LxWVPCR_WVSPPOS_Pos);
 	pLayer->WVPCR = tmp;
+
 	//4. Configure Frame buffer address
 	//pLayer->CFBAR = bsp_lcd_get_fb_address();
 
 	//5. Configure the default color of the layer (optional)
 
 	//6 . Configure pitch, line length and line numbers of the frame buffer
-
+	REG_SET_VAL(pLayer->CFBLR, BSP_LCD_LINE_BYTES, 0x1FFFU, LTDC_LxCFBLR_CFBP_Pos);
+	REG_SET_VAL(pLayer->CFBLR, BSP_LCD_LINE_BYTES + 3, 0x1FFFU, LTDC_LxCFBLR_CFBLL_Pos);
+	REG_SET_VAL(pLayer->CFBLNR, BSP_LCD_ACTIVE_HEIGHT, 0x7FFU, LTDC_LxCFBLNR_CFBLNBR_Pos);
 	//7. Enable the layer
 	REG_SET_BIT(pLayer->CR, LTDC_LxCR_LEN_Pos);
 
