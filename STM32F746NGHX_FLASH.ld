@@ -44,8 +44,12 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 /* Memories definition */
 MEMORY
 {
-  RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 320K
-  FLASH    (rx)    : ORIGIN = 0x8000000,   LENGTH = 1024K
+  RAM    (xrw)  : ORIGIN = 0x20000000, LENGTH = 320K
+  FLASH  (rx)   : ORIGIN = 0x8000000,  LENGTH = 1024K
+  
+  /* External SDRAM, split in two regions */
+  SDRAM_FB   (rw)  : ORIGIN = 0xC0000000, LENGTH = 1M
+  SDRAM_USER (rw)  : ORIGIN = 0xC0100000, LENGTH = 7
 }
 
 /* Sections */
@@ -182,6 +186,24 @@ SECTIONS
     libm.a ( * )
     libgcc.a ( * )
   }
+  
+  framebuffer (NOLOAD) :
+  {
+    . = ALIGN(32);
+    _sfb = .;
+    *(.framebuffer)
+    . = ALIGN(32);
+    _efb = .;
+   } > SDRAM_FB
+
+   sdram_user (NOLOAD) :
+   {
+     . = ALIGN(32);
+     _ssu = .;
+     *(.sdram_user)
+     . = ALIGN(32);
+     _esu = .;
+   } > SDRAM_USERRAM  
 
   .ARM.attributes 0 : { *(.ARM.attributes) }
 }

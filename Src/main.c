@@ -20,6 +20,7 @@
 #include "reg_util.h"
 #include "bsp_lcd.h"
 #include "bsp_sdram.h"
+#include "bsp_lcd_ex.h"
 
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
@@ -43,7 +44,8 @@ int main(void)
 	}
 	ltdcPinInit();
 	ltdcInit();
-	//ltdcLayerInit(LTDC_Layer1);
+	bsp_lcd_draw_color_bars();
+	ltdcLayerInit(LTDC_Layer1);
 	/* Enable LCD display */
 	LCD_DISP_PORT->BSRR = (1U << LCD_DISP_PIN);
 
@@ -457,7 +459,7 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 	pLayer->WVPCR = tmp;
 
 	//4. Configure Frame buffer address
-	//pLayer->CFBAR = bsp_lcd_get_fb_address();
+	pLayer->CFBAR = bsp_lcd_get_fb_address();
 
 	//5. Configure the default color of the layer (optional)
 
