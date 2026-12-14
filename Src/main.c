@@ -16,8 +16,10 @@
  ******************************************************************************
  */
 #include <stdint.h>
+#include <stdbool.h>
 #include "reg_util.h"
 #include "bsp_lcd.h"
+#include "bsp_sdram.h"
 
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
@@ -34,9 +36,14 @@ static void ltdcLayerInit    (LTDC_Layer_TypeDef *pLayer);
 int main(void)
 {
 	SystemClockSetup();
+	BSP_sdramInit();
+
+	if (BSP_sdramTest(BSP_SDRAM_SIZE)) {
+		while (true);
+	}
 	ltdcPinInit();
 	ltdcInit();
-	ltdcLayerInit(LTDC_Layer1);
+	//ltdcLayerInit(LTDC_Layer1);
 	/* Enable LCD display */
 	LCD_DISP_PORT->BSRR = (1U << LCD_DISP_PIN);
 
