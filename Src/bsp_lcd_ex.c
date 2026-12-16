@@ -1,12 +1,7 @@
-/*
- * bsp_lcd_ex.c
- *
- *  Created on: 06-Jun-2022
- *      Author: nieki
- */
 
 #include "bsp_lcd.h"
 #include "bsp_lcd_ex.h"
+
 
 #if BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB565
 	#define FB_SIZE (BSP_LCD_WIDTH * BSP_LCD_HEIGHT * 2)
@@ -23,59 +18,33 @@
 #endif
 
 __attribute__((section(".framebuffer"), aligned(32)))
-uint8_t bsp_fb[FB_SIZE];
+uint8_t frameBuffer[FB_SIZE];
 
 
-uint32_t bsp_lcd_get_fb_address(void)
+static void BSP_lcdFillRect     (uint32_t rgb888, uint32_t x_start, uint32_t x_width, uint32_t y_start, uint32_t y_height);
+static void BSP_writeToFbRgb888 (uint32_t rgb888);
+
+
+uint32_t BSP_lcdGetFbAddress(void)
 {
-	return (uint32_t)&bsp_fb[0];
+	return (uint32_t)frameBuffer;
 }
 
 
-uint16_t Convert_RGB888_to_RGB565(uint32_t rgb888)
-{
-    uint16_t r,g,b;
-	r = (rgb888 >> 19) & 0x1FU;
-	g = (rgb888 >> 10) & 0x3FU;
-	b = (rgb888 >> 3)  & 0x1FU;
-	return (uint16_t)((r << 11) | (g << 5) | b);
-}
-
-
-/*
- * Disc: Writes given rgb565 value into the frame buffer
- * fb_ptr : valid frame buffer pointer
- * n_pixels : number of pixels to write
- * rgb565 : value of the pixel
- */
-void write_to_fb_rgb565(uint16_t *fb_ptr,uint32_t n_pixels, uint16_t rgb565)
-{
-	while(n_pixels--){
-		*fb_ptr = rgb565;
-		 fb_ptr++;
-	}
-}
-
-
-void write_to_fb_rgb888(uint32_t rgb888)
+void BSP_writeToFbRgb888(uint32_t rgb888)
 {
 	//TODO
 }
 
 
-void write_to_fb_rgb666(uint32_t rgb666)
-{
-	//TODO
-}
-
-void bsp_lcd_set_fb_background_color(uint32_t rgb888)
+void BSP_lcdSetFbBackgroundColor(uint32_t rgb888)
 {
 #if(BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB565)
 	write_to_fb_rgb565((uint16_t*)bsp_fb,(FB_SIZE/2U),Convert_RGB888_to_RGB565(rgb888));
 #elif(BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB666)
 	write_to_fb_rgb666(Convert_RGB888_to_RGB666(rgb888));
 #elif(BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB888)
-	write_to_fb_rgb888(rgb888);
+	BSP_writeToFbRgb888(rgb888);
 #else
 	#error"Select pixel format"
 #endif
@@ -94,8 +63,8 @@ void bsp_lcd_set_fb_background_color(uint32_t rgb888)
  *         byte by byte, so there is no unaligned word access to the SDRAM.
  *         A rectangle that starts outside the screen is ignored.
  */
-void bsp_lcd_fill_rect(uint32_t rgb888, uint32_t x_start, uint32_t x_width,
-                       uint32_t y_start, uint32_t y_height)
+static void BSP_lcdFillRect(uint32_t rgb888, uint32_t x_start, uint32_t x_width,
+                            uint32_t y_start, uint32_t y_height)
 {
     /* Clip to the screen */
     if ((x_start >= BSP_LCD_ACTIVE_WIDTH) || (y_start >= BSP_LCD_ACTIVE_HEIGHT))
@@ -118,7 +87,7 @@ void bsp_lcd_fill_rect(uint32_t rgb888, uint32_t x_start, uint32_t x_width,
 
     for (uint32_t y = y_start; y < (y_start + y_height); y++)
     {
-        uint8_t *p = &bsp_fb[(y * BSP_LCD_LINE_BYTES) + (x_start * BSP_LCD_BPP)];
+        uint8_t *p = &frameBuffer[(y * BSP_LCD_LINE_BYTES) + (x_start * BSP_LCD_BPP)];
 
         for (uint32_t x = 0U; x < x_width; x++)
         {
@@ -139,7 +108,7 @@ void bsp_lcd_fill_rect(uint32_t rgb888, uint32_t x_start, uint32_t x_width,
  *         layer is enabled, so the first displayed frame is already correct.
  * @retval None
  */
-void bsp_lcd_draw_color_bars(void)
+void BSP_lcdTestDrawColor(void)
 {
     static const uint32_t colors[8] =
     {
@@ -160,6 +129,6 @@ void bsp_lcd_draw_color_bars(void)
         /* the last bar takes whatever width is left */
         uint32_t w = (i == 7U) ? (BSP_LCD_ACTIVE_WIDTH - (i * barW)) : barW;
 
-        bsp_lcd_fill_rect(colors[i], i * barW, w, 0U, BSP_LCD_ACTIVE_HEIGHT);
+        BSP_lcdFillRect(colors[i], i * barW, w, 0U, BSP_LCD_ACTIVE_HEIGHT);
     }
 }

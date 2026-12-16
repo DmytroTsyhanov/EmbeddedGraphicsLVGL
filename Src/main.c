@@ -23,6 +23,12 @@
 #include "bsp_lcd_ex.h"
 
 
+#define TEST_SDRAM 0
+#define TEST_LCD   1
+
+#define ENABLE_LCD()      do { LCD_DISP_PORT->BSRR = (1U << LCD_DISP_PIN); } while(0)
+#define ENABLE_BCKLIGHT() do { LCD_BL_CTRL_PORT->BSRR = (1U << LCD_BL_CTRL_PIN); } while(0)
+
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
 #endif
@@ -39,19 +45,19 @@ int main(void)
 	SystemClockSetup();
 	BSP_sdramInit();
 
+#if TEST_SDRAM
 	if (BSP_sdramTest(BSP_SDRAM_SIZE)) {
 		while (true);
 	}
+#endif
 	ltdcPinInit();
 	ltdcInit();
-	bsp_lcd_draw_color_bars();
+#if TEST_LCD
+	BSP_lcdTestDrawColor();
+#endif
 	ltdcLayerInit(LTDC_Layer1);
-	/* Enable LCD display */
-	LCD_DISP_PORT->BSRR = (1U << LCD_DISP_PIN);
-
-	/* Enable LCD backlight */
-	LCD_BL_CTRL_PORT->BSRR = (1U << LCD_BL_CTRL_PIN);
-    /* Loop forever */
+	ENABLE_LCD();
+	ENABLE_BCKLIGHT();
 	//MCO1_Init();
 	for(;;);
 }
@@ -459,7 +465,7 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 	pLayer->WVPCR = tmp;
 
 	//4. Configure Frame buffer address
-	pLayer->CFBAR = bsp_lcd_get_fb_address();
+	pLayer->CFBAR = BSP_lcdGetFbAddress();
 
 	//5. Configure the default color of the layer (optional)
 

@@ -2,8 +2,9 @@
 #define BSP_LCD_EX_H
 
 
-uint32_t bsp_lcd_get_fb_address  (void);
-void     bsp_lcd_draw_color_bars (void);
+uint32_t BSP_lcdGetFbAddress         (void);
+void     BSP_lcdTestDrawColor        (void);
+void     BSP_lcdSetFbBackgroundColor (uint32_t rgb888);
 
 
 #endif /* BSP_LCD_EX_H */
