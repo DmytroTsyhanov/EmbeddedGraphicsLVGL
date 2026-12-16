@@ -24,7 +24,7 @@
 
 
 #define TEST_SDRAM 0
-#define TEST_LCD   0
+#define TEST_LCD   1
 
 #define ENABLE_LCD()      do { LCD_DISP_PORT->BSRR = (1U << LCD_DISP_PIN); } while(0)
 #define ENABLE_BCKLIGHT() do { LCD_BL_CTRL_PORT->BSRR = (1U << LCD_BL_CTRL_PIN); } while(0)
@@ -455,15 +455,15 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 
 	//3. Configure layer position (Windowing)
 	uint32_t tmp = 0U;
-	uint32_t whstart = ((ltdc->BPCR & LTDC_BPCR_AHBP_Msk) >> LTDC_BPCR_AHBP_Pos) + 1U;
-	uint32_t whstop =  (ltdc->AWCR & LTDC_AWCR_AAW_Msk) >> LTDC_AWCR_AAW_Pos;
+	uint32_t whstart = ((ltdc->BPCR & LTDC_BPCR_AHBP_Msk) >> LTDC_BPCR_AHBP_Pos) + BSP_LTDC_LAYER_H_START + 1U;
+	uint32_t whstop =  ((ltdc->BPCR & LTDC_BPCR_AHBP_Msk) >> LTDC_BPCR_AHBP_Pos) + BSP_LTDC_LAYER_H_STOP;
 	REG_SET_VAL(tmp, whstart, 0xFFFU, LTDC_LxWHPCR_WHSTPOS_Pos);
 	REG_SET_VAL(tmp, whstop, 0xFFFU, LTDC_LxWHPCR_WHSPPOS_Pos);
 	pLayer->WHPCR = tmp;
 
 	tmp = 0U;
-	uint32_t wvstart = (ltdc->BPCR & LTDC_BPCR_AVBP_Msk) + 1U;
-	uint32_t wvstop =  ltdc->AWCR & LTDC_AWCR_AAH_Msk;
+	uint32_t wvstart = (ltdc->BPCR & LTDC_BPCR_AVBP_Msk) + BSP_LTDC_LAYER_V_START + 1U;
+	uint32_t wvstop =  (ltdc->BPCR & LTDC_BPCR_AVBP_Msk) + BSP_LTDC_LAYER_V_STOP;
 	REG_SET_VAL(tmp, wvstart, 0x7FFU, LTDC_LxWVPCR_WVSTPOS_Pos);
 	REG_SET_VAL(tmp, wvstop, 0x7FFU, LTDC_LxWVPCR_WVSPPOS_Pos);
 	pLayer->WVPCR = tmp;
@@ -476,7 +476,7 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 	//6 . Configure pitch, line length and line numbers of the frame buffer
 	REG_SET_VAL(pLayer->CFBLR, BSP_LCD_LINE_BYTES, 0x1FFFU, LTDC_LxCFBLR_CFBP_Pos);
 	REG_SET_VAL(pLayer->CFBLR, BSP_LCD_LINE_BYTES + 3, 0x1FFFU, LTDC_LxCFBLR_CFBLL_Pos);
-	REG_SET_VAL(pLayer->CFBLNR, BSP_LCD_ACTIVE_HEIGHT, 0x7FFU, LTDC_LxCFBLNR_CFBLNBR_Pos);
+	REG_SET_VAL(pLayer->CFBLNR, BSP_LTDC_LAYER_V_STOP - BSP_LTDC_LAYER_V_START, 0x7FFU, LTDC_LxCFBLNR_CFBLNBR_Pos);
 	//7. Enable the layer
 	REG_SET_BIT(pLayer->CR, LTDC_LxCR_LEN_Pos);
 

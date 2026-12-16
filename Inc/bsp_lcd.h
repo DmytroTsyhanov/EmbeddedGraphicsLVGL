@@ -4,8 +4,8 @@
 #include "stm32f746xx.h"
 #include "board.h"
 
-#define BSP_LCD_WIDTH  480
-#define BSP_LCD_HEIGHT 272
+#define BSP_LCD_WIDTH  (480U)
+#define BSP_LCD_HEIGHT (272U)
 
 #define LANDSCAPE 0  //Горизонтальная / альбомная
 #define PORTRAIT  1  //Портрет
@@ -25,12 +25,12 @@
 #define BSP_LCD_LINE_BYTES      (BSP_LCD_ACTIVE_WIDTH * BSP_LCD_BPP)
 
 //Layer param
-#define BSP_LTDC_LAYER_WIDTH   (200U)
-#define BSP_LTDC_LAYER_HEIGHT  (40U)
-#define BSP_LTDC_LAYER_H_START
-#define BSP_LTDC_LAYER_H_STOP
-#define BSP_LTDC_LAYER_V_START
-#define BSP_LTDC_LAYER_V_STOP
+#define BSP_LTDC_LAYER_H_START (0U)
+#define BSP_LTDC_LAYER_H_STOP  (BSP_LCD_ACTIVE_WIDTH)
+#define BSP_LTDC_LAYER_V_START (0U)
+#define BSP_LTDC_LAYER_V_STOP  (BSP_LCD_ACTIVE_HEIGHT)
+#define BSP_LTDC_LAYER_WIDTH   (BSP_LTDC_LAYER_H_STOP - BSP_LTDC_LAYER_H_START)
+#define BSP_LTDC_LAYER_HEIGHT  (BSP_LTDC_LAYER_V_STOP - BSP_LTDC_LAYER_V_START)
 
 #define BSP_HSW 1
 #define BSP_HBP 43
