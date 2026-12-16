@@ -5,8 +5,6 @@
 
 #if BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB565
 	#define FB_SIZE (BSP_LCD_WIDTH * BSP_LCD_HEIGHT * 2)
-#elif BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB666
-	#define FB_SIZE ((BSP_LCD_WIDTH * BSP_LCD_HEIGHT * 2) + ((BSP_LCD_WIDTH * BSP_LCD_HEIGHT *2)/8U)+1U)
 #elif BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB888
 	#define FB_SIZE (BSP_LCD_WIDTH * BSP_LCD_HEIGHT * 3)
 #else
@@ -21,33 +19,31 @@ __attribute__((section(".framebuffer"), aligned(32)))
 uint8_t frameBuffer[FB_SIZE];
 
 
-static void BSP_lcdFillRect     (uint32_t rgb888, uint32_t x_start, uint32_t x_width, uint32_t y_start, uint32_t y_height);
-static void BSP_writeToFbRgb888 (uint32_t rgb888);
+static void BSP_lcdFillRect(uint32_t rgb888, uint32_t x_start, uint32_t x_width, uint32_t y_start, uint32_t y_height);
 
 
+/**
+ * @brief  Returns the start address of the frame buffer.
+ * @note   The buffer is placed in the external SDRAM by the linker script.
+ *         The address is written to the layer's CFBAR register.
+ * @retval Frame buffer address as a 32-bit value.
+ */
 uint32_t BSP_lcdGetFbAddress(void)
 {
 	return (uint32_t)frameBuffer;
 }
 
 
-void BSP_writeToFbRgb888(uint32_t rgb888)
-{
-	//TODO
-}
-
-
+/**
+ * @brief  Fills the whole frame buffer with a single background color (RGB888).
+ * @param  rgb888  Color as 0xRRGGBB.
+ * @note   Call it after the SDRAM is initialized and before the layer is
+ *         enabled, so the first displayed frame is already filled.
+ * @retval None
+ */
 void BSP_lcdSetFbBackgroundColor(uint32_t rgb888)
 {
-#if(BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB565)
-	write_to_fb_rgb565((uint16_t*)bsp_fb,(FB_SIZE/2U),Convert_RGB888_to_RGB565(rgb888));
-#elif(BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB666)
-	write_to_fb_rgb666(Convert_RGB888_to_RGB666(rgb888));
-#elif(BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB888)
-	BSP_writeToFbRgb888(rgb888);
-#else
-	#error"Select pixel format"
-#endif
+    BSP_lcdFillRect(rgb888, 0U, BSP_LCD_ACTIVE_WIDTH, 0U, BSP_LCD_ACTIVE_HEIGHT);
 }
 
 
@@ -64,7 +60,7 @@ void BSP_lcdSetFbBackgroundColor(uint32_t rgb888)
  *         A rectangle that starts outside the screen is ignored.
  */
 static void BSP_lcdFillRect(uint32_t rgb888, uint32_t x_start, uint32_t x_width,
-                            uint32_t y_start, uint32_t y_height)
+                           uint32_t y_start, uint32_t y_height)
 {
     /* Clip to the screen */
     if ((x_start >= BSP_LCD_ACTIVE_WIDTH) || (y_start >= BSP_LCD_ACTIVE_HEIGHT))

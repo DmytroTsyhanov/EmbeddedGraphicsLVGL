@@ -24,7 +24,7 @@
 
 
 #define TEST_SDRAM 0
-#define TEST_LCD   1
+#define TEST_LCD   0
 
 #define ENABLE_LCD()      do { LCD_DISP_PORT->BSRR = (1U << LCD_DISP_PIN); } while(0)
 #define ENABLE_BCKLIGHT() do { LCD_BL_CTRL_PORT->BSRR = (1U << LCD_BL_CTRL_PIN); } while(0)
@@ -54,6 +54,8 @@ int main(void)
 	ltdcInit();
 #if TEST_LCD
 	BSP_lcdTestDrawColor();
+#else
+	BSP_lcdSetFbBackgroundColor(INDIGO);
 #endif
 	ltdcLayerInit(LTDC_Layer1);
 	ENABLE_LCD();
