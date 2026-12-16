@@ -3,17 +3,7 @@
 #include "bsp_lcd_ex.h"
 
 
-#if BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB565
-	#define FB_SIZE (BSP_LCD_WIDTH * BSP_LCD_HEIGHT * 2)
-#elif BSP_LCD_PIXEL_FMT == BSP_LCD_PIXEL_FMT_RGB888
-	#define FB_SIZE (BSP_LCD_WIDTH * BSP_LCD_HEIGHT * 3)
-#else
-	#error"Select pixel format"
-#endif
-
-#if (BSP_LCD_PIXEL_FMT != BSP_LCD_PIXEL_FMT_RGB888)
-  #error "bsp_lcd_fill_rect() supports RGB888 only"
-#endif
+#define FB_SIZE (BSP_LCD_WIDTH * BSP_LCD_HEIGHT * 3)
 
 __attribute__((section(".framebuffer"), aligned(32)))
 uint8_t frameBuffer[FB_SIZE];

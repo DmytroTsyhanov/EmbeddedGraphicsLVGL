@@ -52,11 +52,13 @@ int main(void)
 #endif
 	ltdcPinInit();
 	ltdcInit();
+
 #if TEST_LCD
 	BSP_lcdTestDrawColor();
 #else
 	BSP_lcdSetFbBackgroundColor(INDIGO);
 #endif
+
 	ltdcLayerInit(LTDC_Layer1);
 	ENABLE_LCD();
 	ENABLE_BCKLIGHT();
