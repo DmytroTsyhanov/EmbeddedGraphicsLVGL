@@ -7,8 +7,8 @@
 #define BSP_LCD_WIDTH  480
 #define BSP_LCD_HEIGHT 272
 
-#define LANDSCAPE 0
-#define PORTRAIT  1
+#define LANDSCAPE 0  //Горизонтальная / альбомная
+#define PORTRAIT  1  //Портрет
 #define BSP_LCD_ORIENTATION LANDSCAPE
 
 #if (BSP_LCD_ORIENTATION == LANDSCAPE)
@@ -23,6 +23,14 @@
 #define BSP_LCD_PIXEL_FMT        BSP_LCD_PIXEL_FMT_RGB888
 #define BSP_LCD_BPP              3U
 #define BSP_LCD_LINE_BYTES      (BSP_LCD_ACTIVE_WIDTH * BSP_LCD_BPP)
+
+//Layer param
+#define BSP_LTDC_LAYER_WIDTH   (200U)
+#define BSP_LTDC_LAYER_HEIGHT  (40U)
+#define BSP_LTDC_LAYER_H_START
+#define BSP_LTDC_LAYER_H_STOP
+#define BSP_LTDC_LAYER_V_START
+#define BSP_LTDC_LAYER_V_STOP
 
 #define BSP_HSW 1
 #define BSP_HBP 43
