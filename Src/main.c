@@ -56,7 +56,7 @@ int main(void)
 #if TEST_LCD
 	BSP_lcdTestDrawColor();
 #else
-	BSP_lcdSetFbBackgroundColor(INDIGO);
+	BSP_lcdSetFbBackgroundColor(YELLOW);
 #endif
 
 	ltdcLayerInit(LTDC_Layer1);
@@ -474,8 +474,8 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 	//5. Configure the default color of the layer (optional)
 
 	//6 . Configure pitch, line length and line numbers of the frame buffer
-	REG_SET_VAL(pLayer->CFBLR, BSP_LCD_LINE_BYTES, 0x1FFFU, LTDC_LxCFBLR_CFBP_Pos);
-	REG_SET_VAL(pLayer->CFBLR, BSP_LCD_LINE_BYTES + 3, 0x1FFFU, LTDC_LxCFBLR_CFBLL_Pos);
+	REG_SET_VAL(pLayer->CFBLR, BSP_LTDC_LAYER_LINE_IN_BYTES, 0x1FFFU, LTDC_LxCFBLR_CFBP_Pos);
+	REG_SET_VAL(pLayer->CFBLR, BSP_LTDC_LAYER_LINE_IN_BYTES + 3, 0x1FFFU, LTDC_LxCFBLR_CFBLL_Pos);
 	REG_SET_VAL(pLayer->CFBLNR, BSP_LTDC_LAYER_V_STOP - BSP_LTDC_LAYER_V_START, 0x7FFU, LTDC_LxCFBLNR_CFBLNBR_Pos);
 	//7. Enable the layer
 	REG_SET_BIT(pLayer->CR, LTDC_LxCR_LEN_Pos);
