@@ -420,6 +420,7 @@ static void ltdcInit(void)
 
 	 REG_SET_VAL(ltdc->TWCR, BSP_VSW + BSP_VBP + BSP_LCD_ACTIVE_HEIGHT + BSP_VFP - 1U, 0x7FFUL, LTDC_TWCR_TOTALH_Pos);
 	 REG_SET_VAL(ltdc->TWCR, BSP_HSW + BSP_HBP + BSP_LCD_ACTIVE_WIDTH + BSP_HFP - 1U, 0xFFFUL,  LTDC_TWCR_TOTALW_Pos);
+	 REG_SET_VAL(ltdc->BCCR, 0xFFUL, 0xFFUL, LTDC_BCCR_BCRED_Pos);
 
 	 /* Configure LTDC signal polarities */
 	 REG_CLR_BIT(ltdc->GCR, LTDC_GCR_HSPOL_Pos);
@@ -472,6 +473,7 @@ static void ltdcLayerInit(LTDC_Layer_TypeDef *pLayer)
 	pLayer->CFBAR = BSP_lcdGetFbAddress();
 
 	//5. Configure the default color of the layer (optional)
+	REG_SET_VAL(pLayer->DCCR, 0xFFUL, 0xFFUL, LTDC_LxDCCR_DCGREEN_Pos);
 
 	//6 . Configure pitch, line length and line numbers of the frame buffer
 	REG_SET_VAL(pLayer->CFBLR, BSP_LTDC_LAYER_LINE_IN_BYTES, 0x1FFFU, LTDC_LxCFBLR_CFBP_Pos);
